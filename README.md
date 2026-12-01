@@ -39,25 +39,48 @@ C=$(command -v claude || ls -d "$HOME/Library/Application Support/Claude/claude-
 
 ### Windows
 
-1. Öffne **PowerShell** (Windows-Taste, „PowerShell“ tippen, Enter).
-2. Gibt es das Claude-Code-Werkzeug dort noch nicht (Fehler „claude wurde nicht als Name eines Cmdlet … erkannt“), installiere es zuerst mit dem offiziellen Befehl von Anthropic:
+Du brauchst zwei Helfer, die auf vielen Windows-Rechnern noch fehlen: das Claude-Code-Werkzeug für die Kommandozeile (die Desktop-App bringt es nicht mit) und **Git** (damit werden Plugins von GitHub geladen). Beides ist kostenlos.
+
+1. Öffne **PowerShell** (Windows-Taste, „PowerShell“ tippen, Enter). Ein normales Fenster reicht, keine Administratorrechte nötig.
+2. Prüfe, was schon da ist. Gib nacheinander ein:
+
+```powershell
+claude --version
+```
+
+```powershell
+git --version
+```
+
+   Kommt eine Versionsnummer, ist das Werkzeug da. Kommt „… wurde nicht als Name eines Cmdlet … erkannt“, fehlt es.
+3. Fehlt **claude**, installiere es mit dem offiziellen Befehl von Anthropic:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
-   Danach PowerShell **schließen und neu öffnen**.
-3. Dann diese zwei Befehle, einzeln mit Enter:
+4. Fehlt **git**, installiere Git für Windows:
+
+```powershell
+winget install --id Git.Git -e --source winget
+```
+
+   Klappt `winget` nicht, lade Git hier herunter und installiere es mit den Standard-Einstellungen: [git-scm.com/download/win](https://git-scm.com/download/win)
+5. **PowerShell schließen und neu öffnen.** Erst dann kennt Windows die neuen Programme.
+6. Jetzt die Fokus-Pause installieren, zwei Befehle, einzeln mit Enter:
 
 ```powershell
 claude plugin marketplace add sarah-goettinger/fokus-pause
+```
+
+```powershell
 claude plugin install fokus-pause@fokus-pause
 ```
 
-4. Meldet Schritt 3 einen Fehler mit „git“: [Git für Windows](https://git-scm.com/download/win) installieren (Standard-Einstellungen passen), PowerShell neu öffnen, Schritt 3 wiederholen.
-5. Claude-App neu starten und eine **neue Sitzung** im Code-Tab öffnen.
+   Kommt „Successfully installed plugin“, hat es geklappt.
+7. Claude-Desktop-App ganz schließen (auch unten rechts im Infobereich), neu öffnen und eine **neue Sitzung** im Code-Tab starten.
 
-Hinweis: Auf Windows ist die Fokus-Pause noch wenig getestet. Der Ton am Ende funktioniert nur auf dem Mac. Rückmeldungen helfen sehr.
+Hinweis: Auf Windows ist die Fokus-Pause noch wenig getestet. Der Ton am Ende spielt dort nicht, der Rest sollte gleich laufen. Rückmeldungen helfen sehr.
 
 ### Linux oder Claude Code im Terminal
 
@@ -81,7 +104,10 @@ claude plugin install fokus-pause@fokus-pause
 
 | Was passiert | Was hilft |
 |---|---|
-| PowerShell: „claude wurde nicht … erkannt“ | Das Claude-Code-Werkzeug fehlt noch. Windows-Schritt 2 ausführen, PowerShell neu öffnen. |
+| Windows: „claude wurde nicht … erkannt“, obwohl installiert | PowerShell schließen und neu öffnen. Hilft das nicht, statt `claude` den vollen Pfad nehmen: `& "$env:USERPROFILE\.local\bin\claude.exe" plugin marketplace add sarah-goettinger/fokus-pause` (und genauso beim zweiten Befehl). |
+| Windows: „Executable not found: git“ oder „Failed to clone marketplace“ | Git fehlt. Windows-Schritt 4 und 5 ausführen, dann beide Befehle aus Schritt 6 **noch einmal**. |
+| „Plugin not found in marketplace“ | Der erste Versuch ist unterwegs abgebrochen (meist fehlte Git). Beide Installationsbefehle einfach noch einmal ausführen. |
+| `winget` oder `irm` wird blockiert | Auf Firmenrechnern sperrt die IT das manchmal. Dann bitte die IT fragen. |
 | `/fokus info` ist ein unbekannter Befehl | Neue Sitzung starten. Hilft das nicht: Claude-App aktualisieren (Menü Claude → Nach Updates suchen). Die Technik ist neu und kommt mit aktuellen Versionen. |
 | Installation meldet einen Fehler mit „marketplace“ oder „not allowed“ | Möglicherweise erlaubt deine Firma keine Plugins von außerhalb. Dann bitte die IT fragen. |
 | Das Fenster rechts erscheint nicht | Einen Prompt abschicken: Das Fenster öffnet sich beim Abschicken. Liegt rechts ein anderer Bereich davor (Dateien, Browser), nach dem Tab „Fokus-Pause“ schauen. |
