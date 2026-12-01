@@ -40,7 +40,7 @@ import { beginPick, pickedKeys } from './pools'
 
 const PANE = 'fokus-pause'
 // Steht nach dem Laden im Store („loaded“): so lässt sich prüfen, welche Version läuft.
-const VERSION = '10.5'
+const VERSION = '10.6'
 const TITLE = 'Fokus-Pause'
 // Erst nach so vielen Sekunden aufgehen, damit kurze Antworten nicht stören.
 const OPEN_DELAY_MS = 6000
@@ -67,6 +67,9 @@ const refocus = atom({ plugin: 'fokus-pause', key: 'refocus' } as const, [] as s
 const view = atom({ plugin: 'fokus-pause', key: 'view' } as const, 'main' as 'main' | 'settings')
 const prefs = atom({ plugin: 'fokus-pause', key: 'prefs' } as const, DEFAULT_PREFS)
 const readiness = atom({ plugin: 'fokus-pause', key: 'readiness' } as const, 0)
+// Das Panel zeichnet nur neu, wenn sich etwas Sichtbares ändert. So laufen die
+// Animationen (Atemkreis) ruhig durch, statt jede Sekunde neu zu starten.
+const beat = atom({ plugin: 'fokus-pause', key: 'beat' } as const, { i: 0, hint: false })
 
 type $ = EngineInterface
 
@@ -425,6 +428,7 @@ const start = async ($: $, ex: Exercise) => {
     await $.store.set('careSeen', careSeen)
   }
   await update($, seconds, () => 0)
+  await update($, beat, () => ({ i: 0, hint: false }))
   await update($, run, () => next)
   slot += 1
   lastStartedId = ex.id
@@ -746,6 +750,24 @@ const step = async ($: $) => {
   const sec = (await read($, seconds)) + 1
   await update($, seconds, () => sec)
   if (ex.kind === 'breathe') breathed += 1
+
+  // Was gerade sichtbar ist: welcher Schritt, ob ein Tipp erscheint.
+  let i = 0
+  if (ex.kind === 'steps') {
+    let acc = 0
+    for (let k = 0; k < now.steps.length; k++) {
+      acc += now.steps[k]?.sec ?? 0
+      i = k
+      if (sec < acc) break
+    }
+  } else if (ex.kind === 'math' && now.stage === 'show') {
+    i = Math.min(now.data.length - 1, Math.floor(sec / GAME.mathStep))
+  } else if (ex.kind === 'sequence' && now.stage === 'show') {
+    i = Math.min(now.data.length - 1, Math.floor(sec / GAME.seqStep))
+  }
+  const hint = now.stage === 'ask' && sec - now.stageAt >= GAME.quizHint
+  const shownBeat = await read($, beat)
+  if (shownBeat.i !== i || shownBeat.hint !== hint) await update($, beat, () => ({ i, hint }))
 
   // Übungen zum Eintippen oder Antippen warten, bis du antwortest oder
   // „Andere Übung“ klickst. Weiter geht es von selbst nur nach dem Ergebnis.
@@ -1104,7 +1126,6 @@ export const register: Register = on => {
       )
     }
 
-    await read($, tick)
     if (await read($, isLanding)) {
       const summary = (await read($, refocus))[0] ?? (await read($, ask))
       return (
@@ -1115,13 +1136,12 @@ export const register: Register = on => {
       )
     }
     const r = await read($, run)
-    const sec = await read($, seconds)
+    const shownBeat = await read($, beat)
     const nowMs = await $.clock.now()
-    const waited = Math.max(0, Math.round((nowMs - (await read($, startedAt))) / 1000))
     const footer = (
       <Box gap="sm" justifyContent="space-between">
         <Text dimColor>
-          Claude arbeitet · {fmt(waited)}
+          Claude arbeitet …
           {r !== null && isNew(byId(r.id), nowMs) ? ' · ✨ neu' : ''}
         </Text>
         <Box gap="sm">
@@ -1174,13 +1194,7 @@ export const register: Register = on => {
         </Box>
       )
     } else if (ex.kind === 'steps') {
-      let at = 0
-      let acc = 0
-      for (let i = 0; i < r.steps.length; i++) {
-        acc += r.steps[i].sec
-        at = i
-        if (sec < acc) break
-      }
+      const at = Math.min(r.steps.length - 1, shownBeat.i)
       const text = r.steps[at]?.text ?? ''
       body = card(stepCard(p, ex.title, text, at, r.steps.length, `Stufe ${r.level}`), text)
     } else if (ex.kind === 'note') {
@@ -1278,7 +1292,7 @@ export const register: Register = on => {
       )
     } else if (ex.kind === 'math') {
       if (r.stage === 'show') {
-        const at = Math.min(r.data.length - 1, Math.floor(sec / GAME.mathStep))
+        const at = Math.min(r.data.length - 1, shownBeat.i)
         body = card(
           bigCard(
             p,
@@ -1298,7 +1312,7 @@ export const register: Register = on => {
         )
       }
     } else if (ex.kind === 'anagram') {
-      const isHint = sec - r.stageAt >= 20
+      const isHint = shownBeat.hint
       body = (
         <Box flexDirection="column" gap="sm">
           {card(bigCard(p, ex.title, r.data[0], 'Welches Wort steckt darin?', 0), questionOf(ex, r))}
@@ -1346,7 +1360,7 @@ export const register: Register = on => {
     } else if (ex.kind === 'quiz' && r.stage !== 'result') {
       const pre = r.data[0] ?? ''
       const q = r.data[1] ?? ''
-      const isHint = r.stage === 'ask' && sec - r.stageAt >= GAME.quizHint
+      const isHint = shownBeat.hint
       body =
         r.stage === 'show' ? (
           card(promptCard(p, ex.title, pre, showSecOf(ex, r), 'Lies genau'), pre)
@@ -1389,7 +1403,7 @@ export const register: Register = on => {
       }
     } else if (ex.kind === 'sequence' && r.stage !== 'result') {
       if (r.stage === 'show') {
-        const at = Math.min(r.data.length - 1, Math.floor(sec / GAME.seqStep))
+        const at = Math.min(r.data.length - 1, shownBeat.i)
         const shape = SEQ_SHAPES.find(x => x.id === r.data[at]) ?? SEQ_SHAPES[0]
         body =
           shape === undefined

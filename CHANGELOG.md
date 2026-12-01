@@ -1,5 +1,9 @@
 # Fokus-Pause – Was neu ist
 
+## 0.10.5
+- Ruhige Animationen: Das Panel zeichnet nur noch neu, wenn sich etwas Sichtbares ändert. Vorher startete der Atemkreis jede Sekunde neu (Flattern beim Box Breathing). Der Sekundenzähler unten entfällt dafür.
+- Neue Übungen: „Wortbrücke“ (ein Wort fehlt zweimal) und „Andere Augen“ (den Moment aus fremder Sicht beschreiben), dazu neue Rätsel, Tipps und Fakten.
+
 ## 0.10.4
 - Übungen mit geschlossenen Augen: alle Anweisungen kommen vorher („Lies erst, dann Augen zu: …“), der sanfte Klang holt dich zurück.
 - Rätsel anspruchsvoller: schwerere Gegenteile, schwerere Hauptstädte, Sprichwörter auch rückwärts. Antworten mit ein paar Wörtern drumherum zählen auch.

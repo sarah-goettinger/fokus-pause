@@ -74,6 +74,8 @@ declare module 'claude-code' {
       prefs: Prefs
       /** Fertig-Screen fragt diesmal: Wie bereit fühlst du dich? (0 = nein, 1 = fragen, 2 = beantwortet) */
       readiness: number
+      /** Was gerade sichtbar ist (Schritt, Hinweis): ändert sich nur, wenn sich die Anzeige ändert. */
+      beat: { i: number; hint: boolean }
     }
   }
 }
