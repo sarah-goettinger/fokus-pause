@@ -2,7 +2,7 @@
 
 **Ein Panel für Claude Code, das die Wartezeit nutzt, während Claude arbeitet.**
 
-Statt zum Handy zu greifen, bekommst du rechts neben dem Chat eine kurze Übung: atmen, bewegen, knobeln, schreiben oder einen nützlichen Claude-Tipp. Kurz bevor Claude fertig ist, holen dich zwei Fragen zurück zu deinem Thema, damit du bereit bist für die nächste Runde.
+Statt zum Handy zu greifen, bekommst du rechts neben dem Chat eine kurze Übung: atmen, bewegen, knobeln, schreiben oder einen nützlichen Claude-Tipp. Ist Claude fertig, holt dich eine kurze Karte zurück zu deinem Thema, damit du bereit bist für die nächste Runde.
 
 Gebaut von **Sarah Göttinger**, als privates Projekt aus eigenem Bedarf.
 
@@ -15,27 +15,56 @@ Gebaut von **Sarah Göttinger**, als privates Projekt aus eigenem Bedarf.
   - 💡 **Wissen & Claude-Tipps**: praktische Tipps für die Arbeit mit Claude, Fun Facts, schöne Wörter
   - ✍️ **Kreativ & Reflexion**: kurze Schreibimpulse, Menschen, nächster Schritt
 - Übungen mit Eingabe warten auf dich. Nichts springt weiter, während du tippst.
-- Kurz vor dem Ende: „Gleich geht’s weiter“ mit zwei Fragen zu deinem Auftrag und der Frage, was du Claude als Nächstes sagen willst. Deine Antwort kannst du per Knopf direkt in die Chat-Eingabe übernehmen.
+- Am Ende: „Gleich geht’s weiter“ mit einer Kurzfassung deines Auftrags und einem Feld für deinen nächsten Prompt. Per Knopf landet er direkt in der Chat-Eingabe.
 - Ist Claude fertig, erklingt ein sanfter Ton.
 - Bewusst ohne Punkte, Highscores, Blinken oder News.
 
 ## Installieren
 
-**Am einfachsten:** Öffne in der Claude Desktop-App den Tab **„Code“**, kopiere diesen Text ins Chatfeld und schick ihn ab:
+Du führst zwei kurze Befehle selbst aus, einmalig. Das dauert etwa zwei Minuten.
 
-> Bitte installiere mir das Plugin „fokus-pause“. Führe dazu genau diesen Befehl im Terminal aus und sag mir das Ergebnis:
-> `C=$(command -v claude || ls -d "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude | tail -1); "$C" plugin marketplace add sarah-goettinger/fokus-pause && "$C" plugin install fokus-pause@fokus-pause`
+> **Warum nicht einfach Claude fragen?** Claude installiert Code aus fremden Quellen aus Sicherheitsgründen oft nicht selbst, das ist so gewollt. Schau dir vorher gern an, was du installierst: Der ganze Code liegt hier offen im Repository.
 
-Claude fragt dich eventuell, ob es den Befehl ausführen darf: einfach erlauben. Danach eine **neue Sitzung** starten.
+### Mac
 
-**Oder im Terminal** (wenn `claude` dort installiert ist):
+1. Öffne das Programm **Terminal** (Cmd + Leertaste, „Terminal“ tippen, Enter).
+2. Kopiere diese Zeile hinein und drück Enter:
+
+```bash
+C=$(command -v claude || ls -d "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude | tail -1); "$C" plugin marketplace add sarah-goettinger/fokus-pause && "$C" plugin install fokus-pause@fokus-pause
+```
+
+3. Erscheint ein Apple-Fenster „Entwicklerwerkzeuge installieren“: „Installieren“ klicken, warten, dann Schritt 2 wiederholen. Das braucht der Mac einmalig, um Plugins von GitHub zu laden.
+4. Claude-App neu starten und eine **neue Sitzung** im Code-Tab öffnen.
+
+### Windows
+
+1. Öffne **PowerShell** (Windows-Taste, „PowerShell“ tippen, Enter).
+2. Gibt es das Claude-Code-Werkzeug dort noch nicht (Fehler „claude wurde nicht als Name eines Cmdlet … erkannt“), installiere es zuerst mit dem offiziellen Befehl von Anthropic:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+   Danach PowerShell **schließen und neu öffnen**.
+3. Dann diese zwei Befehle, einzeln mit Enter:
+
+```powershell
+claude plugin marketplace add sarah-goettinger/fokus-pause
+claude plugin install fokus-pause@fokus-pause
+```
+
+4. Meldet Schritt 3 einen Fehler mit „git“: [Git für Windows](https://git-scm.com/download/win) installieren (Standard-Einstellungen passen), PowerShell neu öffnen, Schritt 3 wiederholen.
+5. Claude-App neu starten und eine **neue Sitzung** im Code-Tab öffnen.
+
+Hinweis: Auf Windows ist die Fokus-Pause noch wenig getestet. Der Ton am Ende funktioniert nur auf dem Mac. Rückmeldungen helfen sehr.
+
+### Linux oder Claude Code im Terminal
 
 ```bash
 claude plugin marketplace add sarah-goettinger/fokus-pause
 claude plugin install fokus-pause@fokus-pause
 ```
-
-**Falls ein Apple-Fenster „Entwicklerwerkzeuge installieren“ erscheint:** Das braucht der Mac einmalig, um das Plugin von GitHub zu laden. „Installieren“ klicken, warten, dann den Prompt noch einmal schicken.
 
 ## Voraussetzungen
 
@@ -52,10 +81,11 @@ claude plugin install fokus-pause@fokus-pause
 
 | Was passiert | Was hilft |
 |---|---|
+| PowerShell: „claude wurde nicht … erkannt“ | Das Claude-Code-Werkzeug fehlt noch. Windows-Schritt 2 ausführen, PowerShell neu öffnen. |
 | `/fokus info` ist ein unbekannter Befehl | Neue Sitzung starten. Hilft das nicht: Claude-App aktualisieren (Menü Claude → Nach Updates suchen). Die Technik ist neu und kommt mit aktuellen Versionen. |
 | Installation meldet einen Fehler mit „marketplace“ oder „not allowed“ | Möglicherweise erlaubt deine Firma keine Plugins von außerhalb. Dann bitte die IT fragen. |
 | Das Fenster rechts erscheint nicht | Einen Prompt abschicken: Das Fenster öffnet sich beim Abschicken. Liegt rechts ein anderer Bereich davor (Dateien, Browser), nach dem Tab „Fokus-Pause“ schauen. |
-| Kein Ton | Der Ton funktioniert nur auf dem Mac. Und unter ⚙️ Anpassen prüfen, ob er an ist. |
+| Kein Ton | Der Ton funktioniert nur auf dem Mac. Sonst unter ⚙️ Anpassen prüfen, ob er an ist. |
 
 ## Bedienen
 
@@ -66,7 +96,7 @@ claude plugin install fokus-pause@fokus-pause
 ## Gut zu wissen
 
 - Deine Einstellungen, Notizen und Statistik bleiben lokal auf deinem Rechner.
-- Für die zwei Rückkehr-Fragen wird dein Auftrag an ein kleines Claude-Modell (Haiku) geschickt, über dein eigenes Claude-Konto. Das kostet pro Auftrag nur einen winzigen Bruchteil eines Cents und lässt sich unter ⚙️ Anpassen abschalten.
+- Für die Kurzfassung am Ende wird dein Auftrag an ein kleines Claude-Modell (Haiku) geschickt, über dein eigenes Claude-Konto. Das kostet pro Auftrag nur einen winzigen Bruchteil eines Cents und lässt sich unter ⚙️ Anpassen abschalten.
 - Ein Prototyp: Rückmeldungen sind sehr willkommen.
 
 ## Lizenz
